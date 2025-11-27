@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Push File to GitHub</title>
+</head>
+<body>
+  <h2>Push Code to GitHub</h2>
+
+  <label>GitHub Username:</label><br>
+  <input id="username" type="text"><br><br>
+
+  <label>Repository Name:</label><br>
+  <input id="repo" type="text"><br><br>
+
+  <label>File Path (e.g. test.txt):</label><br>
+  <input id="filepath" type="text"><br><br>
+
+  <label>Your GitHub Token:</label><br>
+  <input id="token" type="password"><br><br>
+
+  <label>File Content:</label><br>
+  <textarea id="content" rows="5" cols="40"></textarea><br><br>
+
+  <button onclick="pushToGitHub()">Push to GitHub</button>
+
+  <p id="status"></p>
+
+<script>
+async function pushToGitHub() {
+  const username = document.getElementById("username").value;
+  const repo = document.getElementById("repo").value;
+  const filepath = document.getElementById("filepath").value;
+  const token = document.getElementById("token").value;
+  const content = document.getElementById("content").value;
+
+  const url = `https://api.github.com/repos/${username}/${repo}/contents/${filepath}`;
+
+  const encodedContent = btoa(unescape(encodeURIComponent(content)));
+
+  const body = {
+    message: "Upload file via HTML page",
+    content: encodedContent
+  };
+
+  const response = await fetch(url, {
+    method: "PUT",
+    headers: {
+      "Authorization": "token " + token,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+
+  const result = await response.json();
+  document.getElementById("status").innerText = response.ok
+    ? "File pushed successfully!"
+    : "Error: " + JSON.stringify(result);
+}
+</script>
+</body>
+</html>
